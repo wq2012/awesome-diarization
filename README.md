@@ -239,6 +239,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 | Speechmatics | [Speaker Diarization API](https://docs.speechmatics.com/speech-to-text/formatting) |
 | ElevenLabs | [Scribe Speech to Text](https://elevenlabs.io/speech-to-text) |
 | Kviskr | [Kviskr](https://kviskr.no) - macOS app for local dictation and meeting transcription with speaker diarization using NB-Whisper |
+| Stenografista | [Stenografista](https://github.com/pantafive/stenografista) - open-source macOS call recorder that separates speakers on the Mac and recognizes named voices in later calls |
 | diarize | [diarize.io](https://diarize.io) - hosted API and web app for speaker-labeled transcripts of YouTube and other video links |
 | Screenpipe | [Screenpipe](https://screenpipe.com) - Desktop screen/audio history with speaker diarization, local storage, and optional cloud transcription (source-available, Screenpipe Commercial License) |
 
