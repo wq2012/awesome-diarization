@@ -49,6 +49,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 
 | Link | Language | Description |
 | ---- | -------- | ----------- |
+| [Speechlib](https://github.com/NavodPeiris/speechlib) ![GitHub stars](https://img.shields.io/github/stars/NavodPeiris/speechlib?style=social) | Python & ONNX | Pipeline that combines speaker diarization (NVIDIA Nemotron 3 or pyannote), speaker recognition and Whisper transcription into transcripts with speaker names. |
 | [FunASR](https://github.com/modelscope/FunASR) ![GitHub stars](https://img.shields.io/github/stars/modelscope/FunASR?style=social) | Python & PyTorch | Industrial-grade speech recognition toolkit with built-in speaker diarization (cam++), VAD, ASR (SenseVoice/Paraformer), and punctuation. 50+ languages, 170x realtime. |
 | [NVIDIA NeMo Speech](https://github.com/NVIDIA-NeMo/Speech) ![GitHub stars](https://img.shields.io/github/stars/NVIDIA-NeMo/Speech?style=social) | Python & PyTorch | Scalable generative AI and speech toolkit featuring end-to-end and modular speaker diarization (Sortformer, MSDD, TitaNet speaker embeddings, MarbleNet VAD, and joint ASR-diarization pipelines). |
 | [WhisperX](https://github.com/m-bain/whisperX) ![GitHub stars](https://img.shields.io/github/stars/m-bain/whisperX?style=social) | Python & PyTorch | Fast automatic speech recognition with word-level timestamps (phoneme forced alignment) and speaker diarization via `pyannote-audio`. |
