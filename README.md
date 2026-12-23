@@ -234,6 +234,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 | Microsoft | [Azure AI Speech Diarization API](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-stt-diarization) |
 | IBM | [Watson Speech to Text](https://www.ibm.com/products/speech-to-text) |
 | Alibaba | [Tongyi Tingwu (通义听悟)](https://tingwu.aliyun.com/) |
+| Sophon LLC | [Cue by Sophon](https://heycue.io/) - desktop voice dictation and consent-first bot-free meeting transcription for macOS and Windows (featured in [Google DeepMind Gemmaverse](https://deepmind.google/models/gemma/gemmaverse/cue-ai/)) |
 | pyannoteAI | [pyannoteAI](https://www.pyannote.ai/) - commercial cloud API and speaker diarization models from the creators of `pyannote.audio` |
 | AssemblyAI | [Speaker Diarization API](https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers) |
 | Deepgram | [Diarization API](https://developers.deepgram.com/docs/diarization) |
