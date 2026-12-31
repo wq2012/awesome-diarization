@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you find this curated list of speaker diarization resources helpful in your research, please
+  cite it as below.
+title: Awesome Speaker Diarization
+license: Apache-2.0
+repository-code: https://github.com/wq2012/awesome-diarization
+url: https://wq2012.github.io/awesome-diarization/
+authors:
+- family-names: Wang
+  given-names: Quan
+  email: quanw@google.com
+  orcid: https://orcid.org/0000-0001-5483-0243
+keywords:
+- speaker diarization
+- speech processing
+- speech recognition
+- awesome-list
