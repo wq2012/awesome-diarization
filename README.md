@@ -249,6 +249,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 | ElevenLabs | [Scribe Speech to Text](https://elevenlabs.io/speech-to-text) |
 | Modulate | [Velma Speech-to-Text API](https://docs.modulate.ai/api-reference/stt/batch) - cloud transcription API with optional speaker diarization |
 | Screenpipe | [Screenpipe](https://screenpipe.com) - Desktop screen/audio history with speaker diarization, local storage, and optional cloud transcription (source-available, Screenpipe Commercial License) |
+| WhisperWeb | [WhisperWeb Speech-to-Text](https://whisperweb.art/speech-to-text-ai) - Free browser-based Whisper speech recognition and SRT subtitle transcription tool supporting 100+ languages with zero desktop installation. |
 
 ## Publications
 
