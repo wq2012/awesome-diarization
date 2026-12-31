@@ -249,6 +249,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 | ElevenLabs | [Scribe Speech to Text](https://elevenlabs.io/speech-to-text) |
 | Modulate | [Velma Speech-to-Text API](https://docs.modulate.ai/api-reference/stt/batch) - cloud transcription API with optional speaker diarization |
 | Screenpipe | [Screenpipe](https://screenpipe.com) - Desktop screen/audio history with speaker diarization, local storage, and optional cloud transcription (source-available, Screenpipe Commercial License) |
+| Daniial Zagidullin (indie) | [Transcribe Video: To The Text](https://video2text.ttt.so/) - freemium iPhone app that transcribes video/audio files, YouTube/Vimeo links and live recordings into speaker-labeled transcripts, with AI summaries and TXT/DOCX export |
 
 ## Publications
 
