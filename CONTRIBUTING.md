@@ -39,7 +39,6 @@ To qualify as a **Framework**, a project must meet **all** of the following:
 1. **Substantial Original Technical Value**: Must introduce meaningful original modeling, algorithmic, or systems engineering contributions. **Thin wrappers that merely stitch together 2–3 existing open-source models** (e.g., an AI-glued pipeline combining Whisper + pyannote + an LLM) will **NOT** be accepted.
 2. **Engineering Quality & Testing**: Must have clean documentation, an OSI-approved open-source license, and **comprehensive unit tests and integration tests** backed by passing CI (e.g., GitHub Actions).
 3. **Rigorous, Reproducible Evaluation**: Must provide transparent, reproducible quantitative benchmarks (e.g., DER, JER, WDER, or cpWER) on **standard public diarization corpora** (such as AMI, ICSI, CALLHOME, VoxConverse, DIHARD, AISHELL-4, AliMeeting, or Fisher), including evaluation scripts/configs and fair comparisons against established baselines.
-4. **Maturity & Adoption**: Should demonstrate real community adoption (meaningful GitHub activity/stars, stable releases, or an accompanying peer-reviewed publication / substantial technical report). Brand-new, unproven repositories should mature before applying.
 
 #### Evaluation
 
@@ -76,7 +75,7 @@ These will **NOT** be accepted:
 
 A diarization dataset must:
 * Contain multi-speaker recordings with speakers **speaking in turn** (and ideally overlapping speech).
-* Provide **time-stamped speaker annotations** (e.g., RTTM or equivalent).
+* Provide **time-stamped speaker annotations** (e.g., RTTM or equivalent) **or word-level speaker annotations** (e.g., speaker-attributed transcripts for WDER/cpWER evaluation).
 * Have a clear license, public access instructions, documentation, and non-trivial scale.
 
 ### Tech Blogs & Learning Materials

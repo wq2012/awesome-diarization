@@ -49,7 +49,7 @@ testing / evaluation / maturity evidence will be AUTOMATICALLY CLOSED.
 - **Evaluation & Benchmarks:** Provide quantitative, reproducible evaluation results (e.g., DER, JER, WDER, cpWER on standard public datasets such as AMI, ICSI, CALLHOME, VoxConverse, DIHARD, AISHELL-4, or Fisher) and link to the benchmark tables/scripts:
   - Answer:
 
-- **Maturity & License:** Open-source license, release history, community adoption (stars/downloads/users), and/or peer-reviewed paper link:
+- **License & References:** Open-source license and (optional) accompanying paper / technical report link:
   - Answer:
 
 ---
