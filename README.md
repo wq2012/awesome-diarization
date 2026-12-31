@@ -249,6 +249,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 | ElevenLabs | [Scribe Speech to Text](https://elevenlabs.io/speech-to-text) |
 | Modulate | [Velma Speech-to-Text API](https://docs.modulate.ai/api-reference/stt/batch) - cloud transcription API with optional speaker diarization |
 | Screenpipe | [Screenpipe](https://screenpipe.com) - Desktop screen/audio history with speaker diarization, local storage, and optional cloud transcription (source-available, Screenpipe Commercial License) |
+| JOBE | [JOBE Vox](https://vox.jobe.works/features/speaker-diarization?ref=awesome-diarization) - batch speech-to-text API that returns speaker-labeled transcripts with a timestamp on each speaker turn |
 
 ## Publications
 
