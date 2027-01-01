@@ -1,0 +1,325 @@
+name: PR Quality Gate Enforce
+
+on:
+  workflow_run:
+    workflows: ["PR Quality Gate"]
+    types: [completed]
+
+permissions:
+  pull-requests: write
+  issues: write
+  actions: read
+
+env:
+  # Set to "true" to automatically close external PRs that fail mandatory template/human-review checks.
+  # Set to "false" to only comment and label without closing.
+  AUTO_CLOSE_INCOMPLETE: "true"
+
+jobs:
+  enforce-pr-gate:
+    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download PR metadata artifact
+        uses: actions/github-script@v7
+        id: resolve-pr
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const run = context.payload.workflow_run;
+
+            let prNumber = run.pull_requests?.[0]?.number || null;
+
+            if (!prNumber) {
+              const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+                owner,
+                repo,
+                run_id: run.id
+              });
+              const meta = artifacts.data.artifacts.find(a => a.name === 'pr-quality-gate-meta');
+              if (!meta) {
+                core.info('No pr-quality-gate-meta artifact found; skipping.');
+                return '';
+              }
+              const dl = await github.rest.actions.downloadArtifact({
+                owner,
+                repo,
+                artifact_id: meta.id,
+                archive_format: 'zip'
+              });
+              const fs = require('fs');
+              const cp = require('child_process');
+              fs.writeFileSync('/tmp/meta.zip', Buffer.from(dl.data));
+              const raw = cp.execFileSync('unzip', ['-p', '/tmp/meta.zip', 'pr_number.txt'], { encoding: 'utf8' }).trim();
+              if (!/^\d+$/.test(raw)) {
+                core.warning(`Invalid PR number in artifact: ${raw}`);
+                return '';
+              }
+              prNumber = Number(raw);
+            }
+
+            // Fetch live PR and cryptographically verify head SHA matches the workflow_run
+            const { data: pr } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: prNumber
+            });
+            if (pr.head.sha !== run.head_sha) {
+              core.info(`PR #${prNumber} head SHA (${pr.head.sha}) differs from workflow_run SHA (${run.head_sha}); skipping stale run.`);
+              return '';
+            }
+
+            return String(prNumber);
+
+      - name: Comment, label, and enforce PR quality gate
+        if: ${{ steps.resolve-pr.outputs.result != '' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            async function evaluatePr(pr) {
+              const owner = context.repo.owner;
+              const repo = context.repo.repo;
+              const prNumber = pr.number;
+              const author = pr.user?.login || '';
+              const authorType = pr.user?.type || '';
+              const assoc = pr.author_association || '';
+
+              // Skip repository owner / maintainers / collaborators
+              if (['OWNER', 'MEMBER', 'COLLABORATOR'].includes(assoc) || author === owner) {
+                return { skipped: true, failures: [] };
+              }
+
+              const body = (pr.body || '').trim();
+              const failures = [];
+
+              // 1. Reject bot-submitted PRs
+              if (authorType === 'Bot' || /\[bot\]$/i.test(author)) {
+                failures.push('Automated bot pull requests are not accepted; a human maintainer/author must submit and verify the PR.');
+              }
+
+              // 2. Check that the PR template was not deleted or left nearly empty
+              if (body.length < 150) {
+                failures.push('PR description is empty or too short. Please fill out `.github/PULL_REQUEST_TEMPLATE.md` in full.');
+              }
+
+              // 3. Check mandatory human-verification checkboxes
+              const requiredCheckboxes = [
+                {
+                  regex: /-\s*\[[xX]\]\s*I confirm that a \*\*human\*\* has personally reviewed every line of this PR/i,
+                  msg: 'Mandatory checkbox unchecked: **Human review & verification confirmation**.'
+                },
+                {
+                  regex: /-\s*\[[xX]\]\s*I have read \[CONTRIBUTING\.md\]/i,
+                  msg: 'Mandatory checkbox unchecked: **CONTRIBUTING.md compliance confirmation**.'
+                },
+                {
+                  regex: /-\s*\[[xX]\]\s*I confirm this submission is \*\*not\*\* a thin AI wrapper/i,
+                  msg: 'Mandatory checkbox unchecked: **Non-wrapper / anti-spam confirmation**.'
+                }
+              ];
+              for (const item of requiredCheckboxes) {
+                if (!item.regex.test(body)) {
+                  failures.push(item.msg);
+                }
+              }
+
+              // Helper: extract answer text (same line or indented multi-line) after prompt label
+              function hasNonEmptyAnswer(pattern) {
+                const m = body.match(pattern);
+                if (!m || !m[1]) return false;
+                const cleaned = m[1]
+                  .replace(/<!--[\s\S]*?-->/g, '')
+                  .replace(/[\s\-*_`]/g, '')
+                  .trim();
+                return cleaned.length >= 2;
+              }
+
+              // 4. Check AI disclosure questions are answered
+              const aiPrAnswered = hasNonEmptyAnswer(
+                /Was this Pull Request drafted[\s\S]{0,200}?Answer[^:\n]*:[ \t]*((?:[^\n]+)?(?:\n(?!\s*$|\s*2\.|\s*##|\s*---|\s*-\s*\[)[^\n]+)*)/i
+              );
+              if (!aiPrAnswered) {
+                failures.push('Missing answer for **AI Disclosure Q1** (whether this PR was drafted/submitted using AI).');
+              }
+
+              const aiProjAnswered = hasNonEmptyAnswer(
+                /Was the submitted project[\s\S]{0,200}?Answer[^:\n]*:[ \t]*((?:[^\n]+)?(?:\n(?!\s*$|\s*3\.|\s*##|\s*---|\s*-\s*\[)[^\n]+)*)/i
+              );
+              if (!aiProjAnswered) {
+                failures.push('Missing answer for **AI Disclosure Q2** (whether the submitted project itself was generated by AI).');
+              }
+
+              // 5. Determine submission category from Section 1 checkboxes, PR title, and README diff hunks
+              let touchesSoftware = /-\s*\[[xX]\]\s*Software\s*[—-]/i.test(body);
+              let touchesProducts = /-\s*\[[xX]\]\s*Product\b/i.test(body);
+              const isMaintenanceOrPub = /-\s*\[[xX]\]\s*(Publication|Dataset|Learning Material|Maintenance)/i.test(body);
+
+              if (!touchesSoftware && !touchesProducts && !isMaintenanceOrPub) {
+                if (/\bProducts?\b/i.test(pr.title || '')) {
+                  touchesProducts = true;
+                }
+                if (/\b(Framework|Evaluation|Clustering|Speaker embedding|Speaker change detection|Other software)\b/i.test(pr.title || '')) {
+                  touchesSoftware = true;
+                }
+                try {
+                  const files = await github.paginate(github.rest.pulls.listFiles, {
+                    owner,
+                    repo,
+                    pull_number: prNumber,
+                    per_page: 100
+                  });
+                  const readmeFile = files.find(f => f.filename === 'README.md');
+                  if (readmeFile && readmeFile.patch) {
+                    const hunkHeaders = (readmeFile.patch.match(/^@@[^\n]*@@.*$/gm) || []).join('\n');
+                    if (/##\s*Products/i.test(hunkHeaders)) {
+                      touchesProducts = true;
+                    }
+                    if (/###\s*(Framework|Evaluation|Clustering|Speaker embedding|Speaker change detection|Other software)/i.test(hunkHeaders)) {
+                      touchesSoftware = true;
+                    }
+                  }
+                } catch (e) {
+                  core.warning(`Could not inspect PR files: ${e.message}`);
+                }
+              }
+
+              if (touchesSoftware) {
+                const testsAnswered = hasNonEmptyAnswer(
+                  /Unit & Integration Tests[\s\S]{0,300}?Answer:[ \t]*((?:[^\n]+)?(?:\n(?!\s*$|\s*##|\s*---|\s*-\s*\*\*(?:Original|Unit|Evaluation|License|Maturity))[^\n]+)*)/i
+                );
+                const evalAnswered = hasNonEmptyAnswer(
+                  /Evaluation & Benchmarks[\s\S]{0,350}?Answer:[ \t]*((?:[^\n]+)?(?:\n(?!\s*$|\s*##|\s*---|\s*-\s*\*\*(?:Original|Unit|Evaluation|License|Maturity))[^\n]+)*)/i
+                );
+                if (!testsAnswered) {
+                  failures.push('Software/Framework PR is missing **Unit & Integration Tests** details (Section 3).');
+                }
+                if (!evalAnswered) {
+                  failures.push('Software/Framework PR is missing **Evaluation & Benchmarks** details (Section 3).');
+                }
+              }
+
+              if (touchesProducts) {
+                const prodAnswered = hasNonEmptyAnswer(
+                  /Company \/ Organization & Production Track Record[\s\S]{0,350}?Answer:[ \t]*((?:[^\n]+)?(?:\n(?!\s*$|\s*##|\s*---)[^\n]+)*)/i
+                );
+                if (!prodAnswered) {
+                  failures.push('Product PR is missing **Commercial Maturity & Production Track Record** evidence (Section 4).');
+                }
+              }
+
+              return { skipped: false, failures };
+            }
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const prNumber = Number(${{ steps.resolve-pr.outputs.result }});
+            const { data: pr } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: prNumber
+            });
+
+            const res = await evaluatePr(pr);
+            if (res.skipped) {
+              core.info(`Skipping enforcement for maintainer ${pr.user?.login} (${pr.author_association}).`);
+              return;
+            }
+
+            const failures = res.failures;
+            const marker = '<!-- awesome-diarization-pr-quality-gate -->';
+            const labelName = 'needs-review-checklist';
+
+            async function ensureLabel() {
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name: labelName });
+              } catch (e) {
+                if (e.status === 404) {
+                  await github.rest.issues.createLabel({
+                    owner,
+                    repo,
+                    name: labelName,
+                    color: 'D93F0B',
+                    description: 'PR did not complete required CONTRIBUTING.md / template checks'
+                  });
+                }
+              }
+            }
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: prNumber,
+              per_page: 100
+            });
+            const existingComment = comments.find(c => (c.body || '').includes(marker));
+
+            if (failures.length > 0) {
+              await ensureLabel();
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: prNumber,
+                labels: [labelName]
+              });
+
+              const shouldClose = process.env.AUTO_CLOSE_INCOMPLETE === 'true';
+              const listMd = failures.map(f => `- ${f}`).join('\n');
+              const commentBody = [
+                marker,
+                `### Automated PR Quality Gate — Action Required`,
+                ``,
+                `Thank you for your interest in **awesome-diarization**. To maintain quality and filter out unverified or low-effort submissions, this PR did not pass our automated checklist:`,
+                ``,
+                listMd,
+                ``,
+                `Please read [**CONTRIBUTING.md**](https://github.com/${owner}/${repo}/blob/master/CONTRIBUTING.md) carefully—especially the strict requirements for **Products** (established commercial products/companies only), **Frameworks** (original technical contributions with unit/integration tests and standard benchmark evaluations), and **AI Disclosure / Human Verification**.`,
+                ``,
+                shouldClose
+                  ? `> This PR has been **automatically closed**. If you are a human contributor with a qualifying submission, please update the PR description using the full [PR template](https://github.com/${owner}/${repo}/blob/master/.github/PULL_REQUEST_TEMPLATE.md) and comment to request reopening (or open a new complete PR).`
+                  : `> Please edit your PR description to address the items above; this check will re-run automatically.`
+              ].join('\n');
+
+              if (existingComment) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existingComment.id,
+                  body: commentBody
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: prNumber,
+                  body: commentBody
+                });
+              }
+
+              if (shouldClose && pr.state === 'open') {
+                await github.rest.pulls.update({
+                  owner,
+                  repo,
+                  pull_number: prNumber,
+                  state: 'closed'
+                });
+              }
+            } else {
+              try {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: prNumber,
+                  name: labelName
+                });
+              } catch (_) {}
+
+              if (existingComment) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existingComment.id,
+                  body: `${marker}\n### Automated PR Quality Gate — Passed\n\nAll mandatory PR template, AI disclosure, and human verification checks passed. This PR is now queued for maintainer review.`
+                });
+              }
+            }
