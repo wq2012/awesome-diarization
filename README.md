@@ -249,6 +249,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 | ElevenLabs | [Scribe Speech to Text](https://elevenlabs.io/speech-to-text) |
 | Modulate | [Velma Speech-to-Text API](https://docs.modulate.ai/api-reference/stt/batch) - cloud transcription API with optional speaker diarization |
 | Screenpipe | [Screenpipe](https://screenpipe.com) - Desktop screen/audio history with speaker diarization, local storage, and optional cloud transcription (source-available, Screenpipe Commercial License) |
+| NoParrot | [NoParrot](https://noparrot.com/) - On-prem archive of recorded calls and meetings with speaker diarization (WhisperX and pyannote.audio), runs on a company's own Windows machine with an NVIDIA card |
 
 ## Publications
 
