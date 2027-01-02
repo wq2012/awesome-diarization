@@ -172,6 +172,7 @@ To add items to this page, simply send a pull request. ([contributing guide](CON
 | [OATS](https://github.com/ariso-ai/oats) ![GitHub stars](https://img.shields.io/github/stars/ariso-ai/oats?style=social) | Rust & TypeScript | Open-source macOS app for meeting transcription and notes with speaker diarization (FluidAudio) and optional fully offline mode. |
 | [akou](https://github.com/GeiserX/akou) ![GitHub stars](https://img.shields.io/github/stars/GeiserX/akou?style=social) | TypeScript & Rust | Open-source macOS app that records calls and meetings and transcribes them on-device, with speaker labels from NVIDIA Nemotron 3 Diarization. |
 | [Stenografista](https://github.com/pantafive/stenografista) ![GitHub stars](https://img.shields.io/github/stars/pantafive/stenografista?style=social) | Swift | Open-source macOS app that records calls and transcribes them on-device, with speaker diarization (NVIDIA Nemotron 3 via FluidAudio) and name suggestions for voices named in earlier recordings (WeSpeaker embeddings). |
+| [multi-speaker-agent-demo](https://github.com/nia-teams/multi-speaker-agent-demo) ![GitHub stars](https://img.shields.io/github/stars/nia-teams/multi-speaker-agent-demo?style=social) | TypeScript | Browser audio workbench combining local ERes2Net speaker embeddings via sherpa-onnx-node with cloud streaming ASR and speaker-attributed Agent suggestions. |
 
 ## Datasets
 
